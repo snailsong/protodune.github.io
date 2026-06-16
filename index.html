@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Website</title>
+    <title>Reconstructing Test Beam Interactions at ProtoDUNE</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +18,64 @@
 
     <section id="home" class="page active">
         <h1>Reconstructing Test Beam Interactions at ProtoDUNE</h1>
+
+        <h2>Incompleteness of the Standard Model</h2>
+        Einstein's famous equation E = mc squared tells us that energy and matter are interchangeable. In the early universe, an enormous burst of energy should have produced equal amounts of matter and antimatter, which annihilate each other on contact. If the universe had been perfectly symmetric, everything would have cancelled out, leaving nothing but photons of energy (light).
+
+        Despite all this, a small excess of matter survived. Every star, planet and person exists because of this imbalance. To understand why this is requires studying differences in the behaviour of matter and antimatter, a phenomenon known as <span class="hl-teal">CP violation</span>. The particles known as <span class="hl-teal">neutrinos</span> provide one of the most promising places to study this.
+
+
+        <h2>Neutrino Physics</h2>
+        Neutrinos are a particularly mysterious particle. They carry no electric charge, interacting only via the weak interaction, such that trillions of neutrinos pass through your body every second without a trace. 
+
+        <span class="hl-teal">The Standard Model</span>, the best theory of fundamental particles and forces, originally predicted neutrinos to be massless. One of the most significant experimental discoveries is that <span class="hl-teal">neutrinos can oscillate as they travel</span>- spontaneously changing between three types of "flavours" - electron, muons and tau. This oscillation property could only occur if neutrinos have masses. The 2015 Nobel Prize in Physics was awarded for this very discovery.
+
+        More intriguingly, there is experimental evidence suggesting that antineutrinos may oscillate differently to neutrinos. If this is confirmed, it would be a form of CP violation, providing supporting studies of the fundamental differences between matter and antimatter. <span class="hl-amber">This could help explain why the universe exists, so measuring these differences provides one of the defining goals of modern particle physics.</span>
+
+
+        <h2>DUNE</h2>
+        The <span class="hl">Deep Underground Neutrino Experiment</span> (DUNE) is a large-scale international experiment designed to make precise measurements of neutrino oscillations.
+        <br>
+        A beam of neutrinos will be produced at Fermilab in Illinois and fired 1300 km through the Earth's crust, to a detector deep underground in South Dakota. By comparing the neutrino beam at its source to what arrives at the far detector, physicists can measure the oscillation parameters with high precision, comparing how neutrinos and antineutrinos oscillate.
+        <br>
+        DUNE involves over 1400 scientists from over 35 countries, representing one of the largest upcoming projects in particle physics.
+
+
+
+        
+        <h2>ProtoDUNE</h2>
+        Before building the DUNE detector, a full scale prototype to test the experimental setup is essential. <span class="hl">ProtoDUNE</span> is a full-scale prototype of the DUNE far detector, located at CERN in Geneva.
+
+        Unlike DUNE, ProtoDUNE operates on the surface. Instead of detecting neutrinos, a beam of known particles (muons, electrons, protons, pions and kaons) at energies comparable to that expected in DUNE is used. As the particles used are well understood, we can rigorously <span class="hl-amber">test our reconstruction and analysis methods before applying them to real world neutrino data</span>. 
+
+        This project uses Monte Carlo simulations of ProtoDUNE data to validate algorithms of this nature.
+
+        <h2>Liquid Argon Time Projection Chamber (LArTPC)</h2>
+        ProtoDUNE's detector is a <span class="hl-teal">Liquid Argon Time Projection Chamber</span> (LArTPC). When a charged particle travels through ultra-pure liquid argon, it knocks electrons off argon atoms along its path via ionisation. An electric field causes these freed electrons to drift towards a series of wire readout planes at one end of the detector. As ionisation electrons pass through, they induce bipolar signals on the U and V planes, before being collected by the W plane. By recording which wires are hit, and when, the detector is able to have three 2D projections of the particle's trajectory: one for each wire plane. As the three wire planes are oriented at different angles, these projections are combined to reconstruct the 3D path of the original particle passing through the detector (much like how our two eyes allow us to see in 3D!). <br>
+        The following video portrays how this process works.
+
             <center><iframe width="560" height="315" src="https://www.youtube.com/embed/R5G1_hW0ZUA?si=ZRpCo-9-e9qXlnHL" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></center>
+
+
+        <h2>Reconstructing Particle Trajectories</h2>
+        The raw output of the LArTPC is a set of 2D wire images, showing charge deposition projected in each detector plane. 
+
+        Firstly hits on wire planes are grouped into clusters of related activity. These clusters are then matched across planes using scoring functions based on spatial consistency between the wire planes. Finally, individual hits are matched using geometric reconstructions across views.
+
+
+        <h3>Energy Calibration</h3>
+        Charge can be lost to impurities in the large argon detector. The relationship between the charge and energy of the original particle is dependent on the particle type and its direction through the detector.
+
+        Calibration here uses muons as "<span class="hl-teal">standard candles</span>". Muons are well-understood particles, and their rate of energy loss as they travel through argon follows predictable statistical distribution- the Landau Vavilov distribution. By fitting the observed charge deposition from muon tracks to this distribution, a calibration factor can be applied across the detector, converting raw charge measurements into accurate energy estimates.
+
+        <h2>Machine Learning</h2>
+        Identifying whaich type of particle produced a given trajectory is a pattern recognition problem, which provides an excellent opportunity for machine learning techniques. We can train a model on labelled simulation data and let it learn distinguishing features between trajectories by itself. Here we use two different architectures for beam classification and particle identification.
+
+        <h3>Convolutional Neural Network</h3>
+        A <span class="hl-teal">Convolutional Neural Network</span> (CNN) processes the 2D wire readout images directly. CNNs are the standard tool in image recognition tasks. They can learn to detect local features like edges and shapes, combining them hierarchially to recognise more complex patterns. Here the network learns to distinguish particle types from visual appearances of their tracks and showers in the detector images, looking for geometric and energy deposition patterns.
+
+        <h3>Transformer</h3>
+        A <span class="hl-teal">Transformer-Encoder</span> takes a different approach. This works using 40 physics-motivated features summarising the 3D geometry of each reconstructed cluster. The most exciting thing about transformer-encoders is its component of self-attention, allowing the model to learn relationships between different clusters in the same event. Here this is essential for cases where 'context' matters, such as distinguishing the very similar looking pion and muon tracks by observing surrounding particles- such as their daughter particles in a decay. The high transformer-encoder accuracy was the greatest success in this project, and I would definitely encourage one to explore this further.
 
         <p>
 
@@ -31,7 +88,17 @@
     <section id="about" class="page">
         <h1>References</h1>
         <p>
-            []
+            <ul>
+                <li>Babak Abi, Roberto Acciarri, Mario A Acero, Giorge Adamov, David Adams, Marco
+                Adinolfi, Zubayer Ahmad, Jhanzeb Ahmed, Tyler Alion, S Alonso Monsalve, et al. Volume
+                i. introduction to dune. Journal of instrumentation, 15(08):T08008, 2020.</li>
+                <li>Eric D. Church. Larsoft: A software package for liquid argon time projection drift chambers, 2014.</li>
+                <li>C. Adams, M. Alrashed, R. An, J. Anthony, J. Asaadi, et al. Calibration of the charge and
+                energy loss per unit length of the MicroBooNE liquid argon time projection chamber using
+                muons and protons. Journal of Instrumentation, 15(03):P03022–P03022, March 2020.</li>
+                <li> PV Vavilov. Ionization losses of high-energy heavy particles. Soviet Phys. JETP, 5, 1957.</li>
+            </ul>
+            
         </p>
     </section>
 
@@ -40,7 +107,6 @@
         <p>
             I am extremely grateful to the excellent learning recourses and research opportunities I have had to develop the skills required to complete this project. I wish to list here some recourses and opportunities for current students with an interest in developing computational skills.
         </p>
-        <br>
         <h2>
             Learning Recourses
         </h2>
@@ -49,28 +115,25 @@
             <li><a href="https://hsf-training.org/training-center/">HSF Training Center</a><br>
             Wide range of tutorials for essential computational skills not included in core programming modules: I would strongly recommend becoming familiar with SSH and Git. </li>
         </ul>
-        <br>
         <h2>Research Opportunities</h2>
         <ul>
-            <li><a href="https://warwick.ac.uk/services/skills/urss/">Undergraduate Research Support Scheme</a><br>Carry out research in the department over summer.</li>
+            <li><a href="https://warwick.ac.uk/services/skills/urss/">Undergraduate Research Support Scheme</a></li>
             <li><a href="https://home.cern/summer-student-programme/">CERN Summer Student Programme</a></li>
             <li><a href="https://www.physics.ox.ac.uk/research/subdepartment/particle-physics/particle-physics-summer-internship">Oxford Summer Studentship</a></li>
             <li><a href="https://www.ucl.ac.uk/mathematical-physical-sciences/physics-astronomy/research/research-groups/high-energy-physics/study-high-energy-physics-group/hep-summer-studentships">UCL Summer Studentship</a></li>
         </ul>
-        <br>
         <h2>Datasets</h2>
-        <p>Internships and research opportunities are becoming increasingly competetive, so here are some ideas of how you can spend the summer:
+        <p>If you are looking for datasets for a machine learning project:
             <ul>
-                <li><a href="https://www.kaggle.com/">Kaggle</a><br>
+                <li><a href="https://www.kaggle.com/">Kaggle</a> - 
                 Website for dataset analysis. Can see other people's analysis of a vast range of datasets.</li>
-                <li><a href="https://opendata.cern.ch/">CERN Open Data</a><br>
+                <li><a href="https://opendata.cern.ch/">CERN Open Data</a> - 
                 Open data for particle physics.</li>
-                <li><a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a><br>32 x 32 pixel colour images. Excellent beginner machine learning project.</li>
+                <li><a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a> - 32 x 32 pixel colour images. </li>
             </ul>
-            You can develop your own data analysis project and upload them on Github- good opportunity for your CV.
+            
         </p>
 
-        <br><br>
 
         <h2>Acknowledgements</h2>
         <p>I wish to put a personal recommendation for the academics I have worked with: <a href="https://profiles.warwick.ac.uk/u1875823-andy-chappell">Dr. Andrew Chappell</a>, <a href="https://warwick.ac.uk/fac/sci/physics/staff/academic/edwards/">Prof. Rachel Edwards</a> and <a href="https://profiles.warwick.ac.uk/u2272390-nicole-skidmore">Dr. Nicole Skidmore</a> for their supervision, guidance and support during my undergraduate research projects.<br>
